@@ -46,6 +46,16 @@ const SAVEK = [
   ['ST', 'Desnível de ST'],
   ['V', 'Voltagem (para somar)']
 ];
+/* minimiza a barra do compasso (dicas e botões); a escolha vale para todos os traçados e fica salva */
+function calMini(bar) {
+  const on = !!S.cfg.calMin,
+    b = bar.querySelector('.calmin');
+  bar.classList.toggle('mini', on);
+  if (!b) return;
+  b.textContent = on ? 'Mostrar compasso' : 'Minimizar';
+  b.setAttribute('aria-expanded', String(!on));
+  b.title = on ? 'Mostrar as dicas e os botões do compasso' : 'Esconder as dicas e os botões do compasso';
+}
 class Caliper {
   constructor(bar, cv, o) {
     Object.assign(this, {
@@ -63,8 +73,14 @@ class Caliper {
       sel: 'b',
       note: ''
     });
-    bar.innerHTML = `<div class="calread" aria-live="polite"></div><div class="calctl"><span class="nint" title="Quantos intervalos cabem entre os braços"><button data-c="m" aria-label="Menos intervalos">−</button><span class="nlab"></span><button data-c="p" aria-label="Mais intervalos">+</button></span><button data-c="auto" aria-pressed="true" title="Conta quantos RR cabem entre os braços">Contar RR sozinho</button><button data-c="snap" aria-pressed="true" title="Ao soltar perto de um QRS, o braço encaixa no pico">Encaixar no QRS</button><button data-c="march" aria-pressed="false" title="Repete a abertura do compasso ao longo do traçado">Marchar</button><button data-c="beat" title="Mede P, PR, QRS, QT e RR do batimento mais próximo do compasso">Medir batimento</button><select data-c="save" aria-label="Salvar medida"><option value="">Salvar medida como…</option>${SAVEK.map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select><button data-c="clr">Limpar compasso</button></div><div class="calsaved"></div>`;
+    bar.innerHTML = `<div class="calhead"><div class="calread" aria-live="polite"></div><button class="calmin" data-c="min" aria-expanded="true">Minimizar</button></div><div class="calctl"><span class="nint" title="Quantos intervalos cabem entre os braços"><button data-c="m" aria-label="Menos intervalos">−</button><span class="nlab"></span><button data-c="p" aria-label="Mais intervalos">+</button></span><button data-c="auto" aria-pressed="true" title="Conta quantos RR cabem entre os braços">Contar RR sozinho</button><button data-c="snap" aria-pressed="true" title="Ao soltar perto de um QRS, o braço encaixa no pico">Encaixar no QRS</button><button data-c="march" aria-pressed="false" title="Repete a abertura do compasso ao longo do traçado">Marchar</button><button data-c="beat" title="Mede P, PR, QRS, QT e RR do batimento mais próximo do compasso">Medir batimento</button><select data-c="save" aria-label="Salvar medida"><option value="">Salvar medida como…</option>${SAVEK.map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select><button data-c="clr">Limpar compasso</button></div><div class="calsaved"></div>`;
     const q = s => bar.querySelector(`[data-c=${s}]`);
+    calMini(bar);
+    q('min').onclick = () => {
+      S.cfg.calMin = !S.cfg.calMin;
+      save();
+      document.querySelectorAll('.calbar').forEach(calMini);
+    };
     const manual = () => {
       this.n = this.autoN().n;
       this.auto = false;
@@ -311,6 +327,7 @@ class Caliper {
       r = this.bar.querySelector('.calread');
     this.bar.querySelector('.nlab').textContent =
       (this.n === 1 ? '1 intervalo' : this.n + ' intervalos') + (this.auto && m && m.how ? ' (auto)' : '');
+    r.classList.toggle('help', !m || (m.mx < 1 && Math.abs(m.dvmm) < 1));
     if (!m || (m.mx < 1 && Math.abs(m.dvmm) < 1))
       r.textContent =
         'Arraste de um QRS a outro: o compasso encaixa nos picos e conta os RR sozinho. Ou use “Medir batimento” para P, PR, QRS e QT. Linha do braço = ajusta o tempo; ponto azul = tempo e voltagem; meio = move tudo. Setas fazem ajuste fino (Shift = 1 mm).';
