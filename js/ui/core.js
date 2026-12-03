@@ -1,7 +1,7 @@
 /* ECG Lab — núcleo da interface: constantes, geração de questões (make), códigos de traçado,
    estado salvo, revisão espaçada, caderno de erros e gamificação.
    Os scripts de js/ui/ são carregados em ordem (veja index.html) e compartilham as declarações de nível superior. */
-const VERSION = '0.7.1';
+const VERSION = '0.7.2';
 const REF = window.ECG_REF,
   PATS = window.ECG_PATS,
   EIXO = window.ECG_EIXO,
