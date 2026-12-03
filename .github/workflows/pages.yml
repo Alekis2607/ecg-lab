@@ -1,0 +1,55 @@
+# Publica o ECG Lab no GitHub Pages a cada envio para a branch main.
+# Na primeira vez também extrai o projeto (ecg-lab-site.zip); se faltarem os ECGs reais, gera do PTB-XL.
+name: Publicar no GitHub Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Extrair o projeto (só na primeira publicação)
+        run: |
+          if [ -f ecg-lab-site.zip ]; then
+            unzip -oq ecg-lab-site.zip
+            rm ecg-lab-site.zip
+          fi
+      - name: Gerar os ECGs reais do PTB-XL (se ainda não existirem)
+        run: |
+          if [ ! -f data/reais/index.js ]; then
+            node tools/ptbxl_fetch.mjs
+            python3 tools/ptbxl_to_ecglab.py ptbxl-ecglab.json
+            rm ptbxl-ecglab.json
+            test "$(ls data/reais/r*.js | wc -l)" -ge 200
+          fi
+      - name: Guardar no repositório o que foi gerado
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || (git commit -m "Projeto extraído e ECGs reais do PTB-XL gerados" && git push)
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
