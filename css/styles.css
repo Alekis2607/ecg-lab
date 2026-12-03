@@ -637,6 +637,7 @@ details.refs ol {
 }
 .sl input {
   width: 100%;
+  margin: 0;
   accent-color: var(--red);
   height: 30px;
 }
@@ -986,6 +987,12 @@ nav svg {
   min-height: 48px;
   text-align: left;
 }
+#cfgSum {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-width: 0;
+}
 .chip {
   background: var(--bg);
   border: 1px solid var(--line);
@@ -1194,6 +1201,7 @@ tr.bad .mk {
   white-space: nowrap;
   border-bottom: 3px solid transparent;
   min-height: 44px;
+  flex: none;
 }
 .tablist button[aria-selected='true'] {
   color: var(--ink);
@@ -1749,6 +1757,7 @@ dialog::backdrop {
   }
   .sessbar {
     flex-direction: column;
+    flex-wrap: nowrap;
     align-items: stretch;
   }
   .pills {
