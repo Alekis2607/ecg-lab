@@ -1,6 +1,6 @@
 /* ECG Lab — service worker: guarda os arquivos do site para funcionar offline depois da primeira visita.
    Ao publicar uma versão nova, mude CACHE (ex.: ecglab-0.6.1) para os aparelhos baixarem os arquivos novos. */
-const CACHE = 'ecglab-0.7.1';
+const CACHE = 'ecglab-0.7.2';
 const FILES = [
   './',
   'index.html',
