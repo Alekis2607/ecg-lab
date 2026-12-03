@@ -312,6 +312,38 @@ input[type='search'] {
   border-radius: 8px;
   margin-top: 6px;
 }
+.calhead {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+.calhead .calread {
+  flex: 1;
+}
+.calmin {
+  flex: none;
+  background: none;
+  border: 1px solid #efc3b8;
+  border-radius: 8px;
+  color: #6b2d25;
+  font-weight: 600;
+  font-size: 12px;
+  min-height: 28px;
+  padding: 2px 10px;
+}
+.calbar.mini {
+  padding: 4px 10px;
+}
+.calbar.mini .calctl,
+.calbar.mini .calsaved,
+.calbar.mini .calread.help {
+  display: none;
+}
+.calbar.mini .calhead {
+  align-items: center;
+  justify-content: flex-end;
+}
 .calread {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
